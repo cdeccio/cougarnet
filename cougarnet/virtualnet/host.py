@@ -27,6 +27,7 @@ import re
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 from cougarnet.errors import ConfigurationError
 from cougarnet.globals import *
@@ -315,6 +316,11 @@ class HostConfig:
     def create_startup_script_file(self):
         '''Create the script that is to be run by the virtual host after its
         network configuration has been applied.'''
+
+        # if prog is python script, run using sys.executable so it can run in same venv
+        if self.prog is not None:
+            if Path(self.prog.split('|')[0]).suffix.lower() == ".py":
+                self.prog = f"{sys.executable}|{self.prog}"
 
         fd = os.open(self.startup_script_file, os.O_WRONLY | os.O_CREAT, 0o755)
         with open(fd, 'w') as fh:
